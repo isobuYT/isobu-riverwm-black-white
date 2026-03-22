@@ -130,14 +130,6 @@ The script `river/wallpaper.sh` picks a random wallpaper every 300 seconds:
 sleep 300  # 300 = 5 min, 600 = 10 min, 60 = 1 min
 ```
 
-Install swww:
-```bash
-paru -S swww
-```### 8. Start river
-```bash
-river
-```
-
 ---
 
 ## ⌨️ Keybinds
