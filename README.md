@@ -10,6 +10,15 @@
 
 ---
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="screenshots/preview.png" width="100%" />
+</p>
+
+
+---
+
 ## 🖥️ Setup
 
 | Component  | Program         |
@@ -166,15 +175,6 @@ dotfilesriver/
 │   └── config.jsonc
 └── wallpapers/
 ```
-
----
-
-## 📸 Screenshots
-
-<p align="center">
-  <img src="screenshots/preview.png" width="100%" />
-</p>
-
 ---
 
 <p align="center">made with 🤍 on arch linux</p>
