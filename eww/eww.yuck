@@ -1,0 +1,183 @@
+(defpoll cpu_usage :interval "2s" "top -bn1 | grep 'Cpu(s)' | awk '{print int($2)}'")
+(defpoll ram_used :interval "2s" "free -h | awk '/^Mem/{print $3}'")
+(defpoll ram_total :interval "2s" "free -h | awk '/^Mem/{print $2}'")
+(defpoll disk_used :interval "30s" "df -h / | awk 'NR==2{print $3}'")
+(defpoll disk_total :interval "30s" "df -h / | awk 'NR==2{print $2}'")
+(defpoll cpu_temp :interval "3s" "cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null | awk '{printf \"%.0f\", $1/1000}' || echo '?'")
+(defpoll p1 :interval "3s" "ps -eo comm,%cpu --sort=-%cpu | awk 'NR==2{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll p2 :interval "3s" "ps -eo comm,%cpu --sort=-%cpu | awk 'NR==3{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll p3 :interval "3s" "ps -eo comm,%cpu --sort=-%cpu | awk 'NR==4{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll p4 :interval "3s" "ps -eo comm,%cpu --sort=-%cpu | awk 'NR==5{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll p5 :interval "3s" "ps -eo comm,%cpu --sort=-%cpu | awk 'NR==6{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll mem_p1 :interval "3s" "ps -eo comm,%mem --sort=-%mem | awk 'NR==2{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll mem_p2 :interval "3s" "ps -eo comm,%mem --sort=-%mem | awk 'NR==3{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll mem_p3 :interval "3s" "ps -eo comm,%mem --sort=-%mem | awk 'NR==4{printf \"%-8s %s%%\", $1, $2}'")
+(defpoll bat :interval "10s" "cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo 'AC'")
+(defpoll bat_status :interval "10s" "cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo ''")
+(defpoll time :interval "1s" "date '+%H:%M'")
+(defpoll datestr :interval "60s" "date '+%d.%m'")
+(defpoll loadavg :interval "5s" "cat /proc/loadavg | awk '{print $1\" \"$2\" \"$3}'")
+(defpoll swap_used :interval "5s" "free -h | awk '/^Swap/{print $3}'")
+(defpoll swap_total :interval "5s" "free -h | awk '/^Swap/{print $2}'")
+(defpoll uptime_str :interval "10s" "uptime -p | sed 's/up //' | sed 's/ hours\\?/h/' | sed 's/ minutes\\?/m/'")
+(defpoll kernel :interval "999s" "uname -r | cut -d'-' -f1")
+(defpoll hostname :interval "999s" "hostname")
+
+(defpoll net_up :interval "2s"
+  "iface=wlan0; rx1=$(cat /sys/class/net/$iface/statistics/tx_bytes); sleep 1; rx2=$(cat /sys/class/net/$iface/statistics/tx_bytes); bps=$((rx2-rx1)); if [ $bps -gt 1048576 ]; then printf '%.1fM' $(echo \"$bps/1048576\" | bc -l); elif [ $bps -gt 1024 ]; then printf '%.0fK' $(echo \"$bps/1024\" | bc -l); else printf '%dB' $bps; fi")
+
+(defpoll net_down :interval "2s"
+  "iface=wlan0; rx1=$(cat /sys/class/net/$iface/statistics/rx_bytes); sleep 1; rx2=$(cat /sys/class/net/$iface/statistics/rx_bytes); bps=$((rx2-rx1)); if [ $bps -gt 1048576 ]; then printf '%.1fM' $(echo \"$bps/1048576\" | bc -l); elif [ $bps -gt 1024 ]; then printf '%.0fK' $(echo \"$bps/1024\" | bc -l); else printf '%dB' $bps; fi")
+
+(defpoll cpu_graph :interval "2s"
+  "~/.config/eww/cpu_graph.sh")
+
+(defpoll uptime_sec :interval "1s" "cut -d. -f1 /proc/uptime | awk '{s=$1; h=int(s/3600); m=int((s%3600)/60); s=s%60; printf \"%02d:%02d:%02d\",h,m,s}'")
+(defpoll wifi_ssid :interval "5s" "iwgetid wlan0 -r 2>/dev/null || echo 'none'")
+(defpoll wifi_signal :interval "5s" "awk 'NR==3{printf \"%d%%\", ($3/70)*100}' /proc/net/wireless 2>/dev/null || echo '?'")
+(defpoll music_track :interval "2s" "playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null || echo 'no music'")
+(defpoll music_status :interval "2s" "playerctl status 2>/dev/null || echo ''")
+(defpoll cal_day :interval "60s" "date '+%A'")
+(defpoll cal_date :interval "60s" "date '+%d %B %Y'")
+(defpoll cal_week :interval "60s" "date '+week %V'")
+(defpoll cal_mini :interval "60s" "cal | tail -n +2 | head -7")
+(defpoll ip_local :interval "10s" "ip addr show wlan0 | awk '/inet /{print $2}' | cut -d/ -f1 | head -1")
+(defpoll ip_public :interval "60s" "curl -s ifconfig.me 2>/dev/null || echo '?'")
+(defpoll ping_google :interval "5s" "ping -c1 -W1 8.8.8.8 2>/dev/null | awk -F'time=' 'NR==2{print $2}' | cut -d' ' -f1 | xargs -I{} echo '{}ms' || echo 'timeout'")
+(defpoll ping_local :interval "5s" "ping -c1 -W1 192.168.0.1 2>/dev/null | awk -F'time=' 'NR==2{print $2}' | cut -d' ' -f1 | xargs -I{} echo '{}ms' || echo 'timeout'")
+
+(defwidget sep []
+  (box :class "sep"))
+
+(defwidget sidebar []
+  (box :class "sidebar" :orientation "v" :space-evenly false :vexpand true :spacing 0
+    (box :class "arch-logo" :orientation "v" :space-evenly false
+      (label :class "arch-ascii" :text "△" :halign "center")
+      (label :class "arch-text" :text "ARCH LINUX" :halign "center"))
+
+    (sep)
+  
+    (box :class "block-clock" :orientation "v" :space-evenly false
+      (label :class "time" :text time)
+      (label :class "date" :text datestr))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "HOST" :halign "start")
+      (label :class "block-content" :text hostname :halign "start")
+      (label :class "block-content" :text kernel :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "UPTIME" :halign "start")
+      (label :class "block-content" :text uptime_str :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "CPU ${cpu_usage}%  ${cpu_temp}°C" :halign "start")
+      (label :class "block-title" :text "LOAD ${loadavg}" :halign "start")
+      (label :class "cpu-graph" :text cpu_graph :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "RAM" :halign "start")
+      (label :class "block-content" :text "${ram_used}/${ram_total}" :halign "start")
+      (label :class "block-title" :text "SWAP" :halign "start")
+      (label :class "block-content" :text "${swap_used}/${swap_total}" :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "DISK /" :halign "start")
+      (label :class "block-content" :text "${disk_used}/${disk_total}" :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "NET wlan0" :halign "start")
+      (label :class "block-content" :text "↑ ${net_up}/s" :halign "start")
+      (label :class "block-content" :text "↓ ${net_down}/s" :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "BAT" :halign "start")
+      (label :class "block-content" :text "${bat}% ${bat_status}" :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "CPU TOP" :halign "start")
+      (label :class "block-content" :text p1 :halign "start")
+      (label :class "block-content" :text p2 :halign "start")
+      (label :class "block-content" :text p3 :halign "start")
+      (label :class "block-content" :text p4 :halign "start")
+      (label :class "block-content" :text p5 :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "MEM TOP" :halign "start")
+      (label :class "block-content" :text mem_p1 :halign "start")
+      (label :class "block-content" :text mem_p2 :halign "start")
+      (label :class "block-content" :text mem_p3 :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "ONLINE" :halign "start")
+      (label :class "block-content" :text uptime_sec :halign "start"))
+
+    (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "Wi-Fi" :halign "start")
+      (label :class "block-content" :text wifi_ssid :halign "start")
+      (label :class "block-content" :text wifi_signal :halign "start"))
+
+    (sep)
+
+    (box :class "block music-block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "NOW PLAYING" :halign "start")
+      (label :class "music-status" :text music_status :halign "start")
+      (label :class "music-track" :text music_track :halign "start" :wrap true))
+
+      (sep)
+
+    (box :class "block cal-block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "CALENDAR" :halign "start")
+      (label :class "cal-day" :text cal_day :halign "start")
+      (label :class "cal-date" :text cal_date :halign "start")
+      (label :class "block-content" :text cal_week :halign "start")
+      (label :class "cal-mini" :text cal_mini :halign "start" :wrap false))
+
+      (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "IP LOCAL" :halign "start")
+      (label :class "block-content" :text ip_local :halign "start")
+      (label :class "block-title" :text "IP PUBLIC" :halign "start")
+      (label :class "block-content" :text ip_public :halign "start" :wrap true))
+      
+      (sep)
+
+    (box :class "block" :orientation "v" :space-evenly false
+      (label :class "block-title" :text "PING" :halign "start")
+      (label :class "block-content" :text "8.8.8.8" :halign "start")
+      (label :class "block-content" :text ping_google :halign "start")
+      (label :class "block-title" :text "GATEWAY" :halign "start")
+      (label :class "block-content" :text ping_local :halign "start"))
+
+    (box :class "filler" :vexpand true)))
+
+(defwindow sidebar-window
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "0px" :width "130px" :height "100%" :anchor "top right")
+  :stacking "bottom"
+  :exclusive false
+  :border-width 0
+  (sidebar))

@@ -1,0 +1,42 @@
+#!/bin/sh
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river
+systemctl --user restart xdg-desktop-portal
+
+# Super = mod
+mod="Super"
+
+# term
+riverctl map normal $mod Return spawn kitty
+
+# bemenu
+riverctl map normal $mod A spawn "bemenu-run --tb '#000000' --tf '#ffffff' --nb '#000000' --nf '#aaaaaa' --sb '#000000' --sf '#ffffff' --hb '#000000' --hf '#ffffff' -l 0"
+
+# binds
+riverctl map normal $mod Q close
+riverctl map normal $mod F toggle-fullscreen
+riverctl map normal None F1 spawn "pactl set-source-mute @DEFAULT_SOURCE@ toggle"
+
+# workspaces
+for i in $(seq 1 9); do
+    riverctl map normal $mod $i set-focused-tags $((1 << ($i - 1)))
+    riverctl map normal $mod+Shift $i set-view-tags $((1 << ($i - 1)))
+done
+
+# loyouts
+riverctl keyboard-layout -options "grp:alt_shift_toggle" "us,ua"
+
+# start
+eww daemon & 
+sleep 1
+eww open sidebar-window &
+~/.config/river/wallpaper.sh & 
+
+# screenshot
+riverctl map normal None Print spawn 'grim -g "$(slurp)" ~/Pictures/Screenshots/$(date +%s).png'
+
+# Layout
+riverctl default-layout rivertile
+pgrep -x rivertile > /dev/null || rivertile -view-padding 4 -outer-padding 0 &
+riverctl rule-add -app-id "eww" float
+riverctl rule-add -app-id "eww" no-focus
