@@ -52,6 +52,14 @@ sudo pacman -S pipewire pipewire-pulse pavucontrol
 # aur
 paru -S rivertile eww-wayland maplemono-nf themix-gui
 
+# fastfetch-gif-support
+git clone https://github.com/Maybe4a6f7365/fastfetch-gif-support.git
+cd fastfetch-gif-support
+mkdir build && cd build
+cmake ..
+make
+sudo make install
+
 # editor
 sudo pacman -S neovim
 ```
@@ -62,7 +70,7 @@ sudo pacman -S neovim
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/isobuYT/НАЗВА-РЕПО.git ~/dotfilesriver
+git clone ttps://github.com/isobuYT/isobu-riverwm-black-white.git ~/dotfilesriver
 ```
 
 ### 2. Create config directories
