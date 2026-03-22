@@ -50,7 +50,7 @@ sudo pacman -S river kitty bemenu grim slurp swaybg fastfetch
 sudo pacman -S pipewire pipewire-pulse pavucontrol
 
 # aur
-paru -S rivertile eww-wayland maplemono-nf themix-gui
+paru -S rivertile eww-wayland maplemono-nf themix-gui swww
 
 # fastfetch-gif-support
 git clone https://github.com/Maybe4a6f7365/fastfetch-gif-support.git
@@ -114,14 +114,26 @@ paru -S maplemono-nf
 fc-cache -fv
 ```
 
-### 7. Set your wallpaper path
+### 7. Wallpaper auto-rotate
 
-Edit `~/.config/river/wallpaper.sh` and set your wallpaper:
+Wallpapers automatically change every **5 minutes** with a fade transition.
+
+Put your wallpapers in:
 ```bash
-swaybg -i ~/.config/river/wallpapers/your-wallpaper.jpg -m fill
+mkdir -p ~/.wallpapers
+cp ~/dotfilesriver/wallpapers/* ~/.wallpapers/
 ```
 
-### 8. Start river
+The script `river/wallpaper.sh` picks a random wallpaper every 300 seconds:
+```bash
+# change interval (in seconds)
+sleep 300  # 300 = 5 min, 600 = 10 min, 60 = 1 min
+```
+
+Install swww:
+```bash
+paru -S swww
+```### 8. Start river
 ```bash
 river
 ```
